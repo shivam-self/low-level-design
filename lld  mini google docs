@@ -1,0 +1,113 @@
+import java.io.IOException;
+import java.util.*;  // 
+
+import java.io.FileWriter;
+
+public class Document {
+
+    private List<DocumentElement>elements = new ArrayList<>();
+   
+    public void addElement (DocumentElement element){
+        elements.add(element);
+    }
+    public void removeElement (int id){
+      elements.removeIf(el-> el.getId() == id);
+    }
+    public String render(){
+        StringBuilder result = new StringBuilder();
+        for(DocumentElement el : elements){
+            result.append(el.render());
+            result.append("\n");
+        }
+        return result.toString();
+    }
+}
+
+abstract class Persistence {
+    public abstract void save (String data);
+}
+
+class FileStorage extends Persistence{
+
+    @Override
+    public void save(String data){
+        try{
+            FileWriter writer = new FileWriter("Dcocument.txt");
+            writer.write(data);
+            writer.close();
+            System.out.println("Document Saved");
+        }catch(IOException e){
+            e.printStackTrace();
+        }
+    }
+}
+
+
+ class DocumentEditor {
+    private Document document;
+    private Persistence persistence;
+    private int currentId = 1;
+
+    public DocumentEditor(Document document , Persistence persistence){
+        this.document = document;
+        this.persistence =persistence;
+    }
+    private int generateId(){
+        return currentId++;
+    }
+    public void addText(String text){
+      document.addElement(new TextElement(generateId(), text));
+    }
+    public void addImage(String path){
+        document.addElement(new ImageElement (generateId() ,  path));
+    }
+    public void removeElement (int id ){
+       document.removeElement(id);
+    }
+    public void render(){
+        System.out.println(document.render());
+    }
+    public void save (){
+        persistence.save(document.render());
+    }
+ } 
+
+abstract class DocumentElement {
+    
+    protected int id;
+
+    public DocumentElement(int id){
+        this.id = id;
+    }
+    public int getId(){
+        return id;
+    }
+    public abstract String render();
+} 
+
+class TextElement extends DocumentElement {
+
+    private String text ; 
+
+    public TextElement (int id , String text){
+        super(id);
+        this.text = text;
+    }
+    @Override
+    public String render(){
+        return text;
+    }
+}
+class ImageElement extends DocumentElement {
+
+    private String imagepath ;
+     
+    public ImageElement (int id , String imagepath){
+        super(id);
+        this.imagepath = imagepath;
+    }
+    @Override
+    public String render(){
+        return "[image" + imagepath + "]";
+    }
+}
